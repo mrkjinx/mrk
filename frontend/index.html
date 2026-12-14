@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Student Directory</title>
+  <style>
+    :root {
+      --bg: #05030a;
+      --card: rgba(18, 8, 30, 0.72);
+      --card-hi: rgba(29, 12, 48, 0.88);
+      --input: rgba(9, 4, 16, 0.9);
+      --line: rgba(168, 85, 247, 0.25);
+      --line-gold: rgba(250, 204, 21, 0.45);
+      --line-crimson: rgba(244, 63, 94, 0.5);
+      --txt: #f8f5ff;
+      --sub: #b9a7d1;
+      --purple: #9333ea;
+      --violet: #c084fc;
+      --crimson: #e11d48;
+      --rose: #fb7185;
+      --gold: #eab308;
+      --gold-hi: #fde047;
+      --ok: #22c55e;
+      --bad: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--txt);
+      min-height: 100vh;
+      padding: 28px 20px 48px;
+      background:
+        radial-gradient(ellipse 65% 45% at 10% 0%, rgba(147, 51, 234, 0.36), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 92% 6%, rgba(225, 29, 72, 0.34), transparent 65%),
+        radial-gradient(ellipse 70% 50% at 50% 100%, rgba(234, 179, 8, 0.16), transparent 70%),
+        var(--bg);
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+    }
+
+    .topbar {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 26px;
+      border-radius: 20px;
+      background: linear-gradient(120deg, rgba(59, 13, 107, 0.78), rgba(20, 8, 36, 0.86) 48%, rgba(92, 11, 42, 0.76));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(147, 51, 234, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 20px;
+      padding: 1px;
+      background: linear-gradient(95deg, var(--violet), var(--crimson), var(--gold-hi), var(--purple));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .topbar h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(90deg, #ffffff 0%, var(--gold-hi) 48%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .topbar p {
+      margin-top: 4px;
+      font-size: 0.88rem;
+      color: var(--sub);
+    }
+
+    .topbar code {
+      color: var(--gold-hi);
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(253, 224, 71, 0.3);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .loader-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold-hi);
+      background: rgba(147, 51, 234, 0.24);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+    }
+
+    .loader-pill.active {
+      display: inline-flex;
+    }
+
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid rgba(253, 224, 71, 0.25);
+      border-top-color: var(--gold-hi);
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(9, 4, 16, 0.82);
+      border: 1px solid var(--line-gold);
+      color: var(--gold-hi);
+      box-shadow: 0 0 20px rgba(234, 179, 8, 0.14);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold-hi);
+    }
+
+    .pill.online {
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.55);
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.22);
+    }
+    .pill.online .dot {
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+    }
+
+    .pill.offline {
+      color: #fecdd3;
+      border-color: var(--line-crimson);
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.25);
+    }
+    .pill.offline .dot {
+      background: var(--bad);
+      box-shadow: 0 0 12px var(--bad);
+    }
+
+    .banner {
+      display: none;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      backdrop-filter: blur(12px);
+    }
+
+    .banner.show {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .banner.success {
+      background: linear-gradient(90deg, rgba(88, 28, 135, 0.55), rgba(21, 128, 61, 0.35));
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #dcfce7;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.14);
+    }
+
+    .banner.error {
+      background: linear-gradient(90deg, rgba(136, 19, 55, 0.65), rgba(225, 29, 72, 0.35));
+      border: 1px solid rgba(251, 113, 133, 0.6);
+      color: #ffe4e6;
+      box-shadow: 0 10px 30px rgba(244, 63, 94, 0.18);
+    }
+
+    .banner button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px 24px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .panel:hover {
+      border-color: rgba(253, 224, 71, 0.42);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(147, 51, 234, 0.16);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(253, 224, 71, 0.14);
+    }
+
+    .panel-head h2 {
+      font-size: 1.12rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--gold-hi);
+      background: linear-gradient(90deg, rgba(147, 51, 234, 0.3), rgba(225, 29, 72, 0.28));
+      border: 1px solid rgba(253, 224, 71, 0.35);
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--sub);
+    }
+
+    input, select {
+      background: var(--input);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      color: var(--txt);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold-hi);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16), 0 0 18px rgba(225, 29, 72, 0.25);
+    }
+
+    input[readonly] {
+      opacity: 0.65;
+      cursor: not-allowed;
+      border-style: dashed;
+      border-color: rgba(250, 204, 21, 0.4);
+    }
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-fire {
+      color: #fff;
+      background: linear-gradient(135deg, #be123c 0%, var(--crimson) 48%, var(--purple) 115%);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.38), 0 0 14px rgba(147, 51, 234, 0.25);
+    }
+    .btn-fire:hover:not(:disabled) {
+      filter: brightness(1.12);
+      box-shadow: 0 10px 30px rgba(225, 29, 72, 0.52), 0 0 18px rgba(253, 224, 71, 0.28);
+    }
+
+    .btn-gold {
+      color: #14071e;
+      background: linear-gradient(135deg, #ca8a04 0%, var(--gold) 50%, var(--gold-hi) 115%);
+      border: 1px solid rgba(254, 249, 195, 0.7);
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.3);
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 28px rgba(250, 204, 21, 0.42);
+    }
+
+    .btn-ghost {
+      color: var(--txt);
+      background: var(--card-hi);
+      border: 1px solid rgba(192, 132, 252, 0.32);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--gold-hi);
+      color: var(--gold-hi);
+    }
+
+    .btn-sm-view {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      color: #f3e8ff;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(192, 132, 252, 0.42);
+    }
+    .btn-sm-view:hover:not(:disabled) {
+      background: rgba(168, 85, 247, 0.38);
+    }
+
+    .btn-sm-edit {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      color: var(--gold-hi);
+      background: rgba(147, 51, 234, 0.26);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+    }
+    .btn-sm-edit:hover:not(:disabled) {
+      background: rgba(147, 51, 234, 0.45);
+    }
+
+    .btn-sm-del {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      color: #fecdd3;
+      background: rgba(225, 29, 72, 0.25);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+    }
+    .btn-sm-del:hover:not(:disabled) {
+      background: rgba(225, 29, 72, 0.45);
+    }
+
+    .lookup-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .lookup-row input {
+      flex: 1 1 160px;
+    }
+
+    .details-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(9, 4, 16, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      font-size: 0.88rem;
+      color: var(--sub);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px 14px;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sub);
+      margin-bottom: 2px;
+    }
+
+    .detail-item strong {
+      color: var(--txt);
+      font-size: 0.92rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .filters input { flex: 1 1 230px; }
+    .filters select { min-width: 160px; }
+
+    .grid-box {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      background: rgba(7, 3, 13, 0.72);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 15px;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.13);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-hi);
+      background: linear-gradient(90deg, rgba(107, 33, 168, 0.5), rgba(159, 18, 57, 0.42));
+    }
+
+    tbody tr:nth-child(even) { background: rgba(147, 51, 234, 0.045); }
+    tbody tr:hover {
+      background: linear-gradient(90deg, rgba(147, 51, 234, 0.18), rgba(225, 29, 72, 0.15));
+    }
+
+    .id-val { font-weight: 800; color: var(--gold-hi); }
+
+    .gpa-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fef08a;
+      background: linear-gradient(90deg, rgba(147, 51, 234, 0.35), rgba(225, 29, 72, 0.28));
+      border: 1px solid rgba(250, 204, 21, 0.38);
+    }
+
+    .row-btns { display: flex; gap: 6px; }
+
+    .pager {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 0.87rem;
+      color: var(--sub);
+    }
+
+    dialog {
+      margin: auto;
+      width: 92%;
+      max-width: 400px;
+      padding: 24px;
+      border-radius: 18px;
+      color: var(--txt);
+      background: linear-gradient(150deg, #270e40, #12071f 58%, #360b21);
+      border: 1px solid var(--line-gold);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 36px rgba(225, 29, 72, 0.3);
+    }
+
+    dialog::backdrop {
+      background: rgba(3, 1, 7, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    dialog h3 { color: var(--gold-hi); font-size: 1.12rem; margin-bottom: 8px; }
+    dialog p { color: var(--sub); font-size: 0.9rem; line-height: 1.45; margin-bottom: 18px; }
+    .dialog-btns { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>University Student Directory</h1>
+        <p>Student Management Console • Express + MongoDB (<code>mongos</code>)</p>
+      </div>
+      <div class="status-group">
+        <div id="loadingIndicator" class="loader-pill" aria-live="polite">
+          <span class="spinner"></span>
+          <span id="loadingText">Working...</span>
+        </div>
+        <div id="apiStatus" class="pill">
+          <span class="dot"></span>
+          <span id="apiStatusText">Checking API...</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="messageBox" class="banner" role="alert">
+      <span id="messageText"></span>
+      <button type="button" id="closeMessage" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div class="two-col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Add Student</h2>
+          <span class="tag">Create</span>
+        </div>
+        <form id="addForm">
+          <div class="fields">
+            <div class="field">
+              <label for="addStudentId">Student ID</label>
+              <input id="addStudentId" name="studentId" type="number" min="1" step="1" required />
+            </div>
+            <div class="field">
+              <label for="addName">Name</label>
+              <input id="addName" name="name" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addDepartment">Department</label>
+              <input id="addDepartment" name="department" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addSemester">Semester (1–8)</label>
+              <input id="addSemester" name="semester" type="number" min="1" max="8" step="1" required />
+            </div>
+            <div class="field">
+              <label for="addEmail">Email</label>
+              <input id="addEmail" name="email" type="email" required />
+            </div>
+            <div class="field">
+              <label for="addCgpa">CGPA (0.00–4.00)</label>
+              <input id="addCgpa" name="cgpa" type="number" min="0" max="4" step="0.01" required />
+            </div>
+          </div>
+          <div class="btns">
+            <button type="submit" class="btn-fire" id="addSubmitBtn">Add Student</button>
+            <button type="reset" class="btn-ghost" id="addResetBtn">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Edit Student</h2>
+          <span class="tag">Update</span>
+        </div>
+        <form id="editForm">
+          <div class="fields">
+            <div class="field">
+              <label for="editStudentId">Student ID</label>
+              <input id="editStudentId" name="studentId" type="number" readonly required />
+            </div>
+            <div class="field">
+              <label for="editName">Name</label>
+              <input id="editName" name="name" type="text" required />
+            </div>
+            <div class="field">
+              <label for="editDepartment">Department</label>
+              <input id="editDepartment" name="department" type="text" required />
+            </div>
+            <div class="field">
+              <label for="editSemester">Semester (1–8)</label>
+              <input id="editSemester" name="semester" type="number" min="1" max="8" step="1" required />
+            </div>
+            <div class="field">
+              <label for="editEmail">Email</label>
+              <input id="editEmail" name="email" type="email" required />
+            </div>
+            <div class="field">
+              <label for="editCgpa">CGPA (0.00–4.00)</label>
+              <input id="editCgpa" name="cgpa" type="number" min="0" max="4" step="0.01" required />
+            </div>
+          </div>
+          <div class="btns">
+            <button type="submit" class="btn-gold" id="saveEditBtn" disabled>Save Changes</button>
+            <button type="button" class="btn-ghost" id="cancelEditBtn" disabled>Cancel</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Student Details &amp; ID Lookup</h2>
+        <span class="tag">Read</span>
+      </div>
+      <form id="lookupForm" class="lookup-row">
+        <input id="lookupIdInput" type="number" min="1" step="1" placeholder="Enter studentId (e.g., 1)..." required />
+        <button type="submit" class="btn-gold" id="lookupBtn">Fetch Student</button>
+        <button type="button" class="btn-ghost" id="clearDetailsBtn">Clear</button>
+      </form>
+      <div id="studentDetailsBox" class="details-box">
+        Select <strong>View</strong> on any row or look up a <code>studentId</code> to inspect full student details.
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Students</h2>
+        <span class="tag">Directory</span>
+      </div>
+      <div class="filters">
+        <input id="searchName" type="search" placeholder="Search by student name..." />
+        <select id="filterDepartment">
+          <option value="">All Departments</option>
+        </select>
+        <select id="pageSize">
+          <option value="5" selected>5 per page</option>
+          <option value="10">10 per page</option>
+          <option value="20">20 per page</option>
+        </select>
+        <button type="button" class="btn-ghost" id="resetFiltersBtn">Reset</button>
+      </div>
+
+      <div class="grid-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Semester</th>
+              <th>Email</th>
+              <th>CGPA</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody">
+            <tr><td colspan="7">Loading students...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <span id="pageInfo">Page 1</span>
+        <div class="btns" style="margin-top: 0;">
+          <button type="button" class="btn-ghost" id="prevPageBtn">Previous</button>
+          <button type="button" class="btn-gold" id="nextPageBtn">Next</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="deleteDialog">
+    <h3>Confirm Deletion</h3>
+    <p id="deleteDialogText">Are you sure you want to delete this student?</p>
+    <div class="dialog-btns">
+      <button type="button" class="btn-ghost" id="cancelDeleteBtn">Cancel</button>
+      <button type="button" class="btn-fire" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </dialog>
+
+  <script>
+    const API_BASE = "/api";
+
+    const state = {
+      page: 1,
+      limit: 5,
+      name: "",
+      department: "",
+      total: 0,
+      totalPages: 1,
+      pendingDeleteId: null,
+      hasActiveEdit: false,
+      busyCount: 0,
+    };
+
+    const loadingIndicator = document.getElementById("loadingIndicator");
+    const loadingText = document.getElementById("loadingText");
+    const apiStatus = document.getElementById("apiStatus");
+    const apiStatusText = document.getElementById("apiStatusText");
+    const messageBox = document.getElementById("messageBox");
+    const messageText = document.getElementById("messageText");
+    const studentsBody = document.getElementById("studentsBody");
+    const studentDetailsBox = document.getElementById("studentDetailsBox");
+    const filterDepartment = document.getElementById("filterDepartment");
+    const searchNameInput = document.getElementById("searchName");
+    const pageSizeSelect = document.getElementById("pageSize");
+    const pageInfo = document.getElementById("pageInfo");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const deleteDialog = document.getElementById("deleteDialog");
+    const deleteDialogText = document.getElementById("deleteDialogText");
+
+    const addForm = document.getElementById("addForm");
+    const editForm = document.getElementById("editForm");
+    const lookupForm = document.getElementById("lookupForm");
+    const addSubmitBtn = document.getElementById("addSubmitBtn");
+    const addResetBtn = document.getElementById("addResetBtn");
+    const saveEditBtn = document.getElementById("saveEditBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const lookupBtn = document.getElementById("lookupBtn");
+    const clearDetailsBtn = document.getElementById("clearDetailsBtn");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+
+    function syncControlStates() {
+      const busy = state.busyCount > 0;
+      addSubmitBtn.disabled = busy;
+      addResetBtn.disabled = busy;
+      lookupBtn.disabled = busy;
+      clearDetailsBtn.disabled = busy;
+      resetFiltersBtn.disabled = busy;
+      confirmDeleteBtn.disabled = busy;
+      cancelDeleteBtn.disabled = busy;
+
+      addSubmitBtn.textContent = busy && loadingText.textContent.includes("Adding") ? "Adding..." : "Add Student";
+      saveEditBtn.textContent = busy && loadingText.textContent.includes("Updating") ? "Updating..." : "Save Changes";
+
+      saveEditBtn.disabled = busy || !state.hasActiveEdit;
+      cancelEditBtn.disabled = busy || !state.hasActiveEdit;
+
+      prevPageBtn.disabled = busy || state.page <= 1;
+      nextPageBtn.disabled = busy || state.page >= state.totalPages;
+
+      studentsBody.querySelectorAll("button").forEach((b) => {
+        b.disabled = busy;
+      });
+    }
+
+    function beginBusy(label = "Loading...") {
+      state.busyCount += 1;
+      loadingText.textContent = label;
+      loadingIndicator.classList.add("active");
+      syncControlStates();
+    }
+
+    function endBusy() {
+      state.busyCount = Math.max(0, state.busyCount - 1);
+      if (state.busyCount === 0) {
+        loadingIndicator.classList.remove("active");
+      }
+      syncControlStates();
+    }
+
+    function formatApiError(data, fallbackStatus) {
+      if (Array.isArray(data.details) && data.details.length) {
+        return `${data.error || "Validation failed"}: ${data.details.join(" | ")}`;
+      }
+      return data.error || data.message || `Request failed (HTTP ${fallbackStatus})`;
+    }
+
+    function showMessage(text, type = "success") {
+      messageText.textContent = text;
+      messageBox.className = `banner show ${type}`;
+    }
+
+    function hideMessage() {
+      messageBox.className = "banner";
+      messageText.textContent = "";
+    }
+
+    document.getElementById("closeMessage").addEventListener("click", hideMessage);
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/health`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (data.mongodbReachable === false) {
+          apiStatus.className = "pill";
+          apiStatusText.textContent = "API Up • DB Unreachable";
+        } else {
+          apiStatus.className = "pill online";
+          apiStatusText.textContent = "API & MongoDB Connected";
+        }
+      } catch {
+        apiStatus.className = "pill offline";
+        apiStatusText.textContent = "API Disconnected";
+      }
+    }
+
+    async function refreshDepartmentOptions() {
+      try {
+        const res = await fetch(`${API_BASE}/students?page=1&limit=100`);
+        if (!res.ok) return;
+        const payload = await res.json();
+        const rows = Array.isArray(payload.data) ? payload.data : [];
+        const current = filterDepartment.value;
+        const departments = [...new Set(rows.map((s) => s.department).filter(Boolean))].sort();
+
+        filterDepartment.innerHTML = '<option value="">All Departments</option>';
+        for (const dept of departments) {
+          const opt = document.createElement("option");
+          opt.value = dept;
+          opt.textContent = dept;
+          filterDepartment.appendChild(opt);
+        }
+        filterDepartment.value = departments.includes(current) ? current : "";
+      } catch {
+        // ignore filter refresh errors
+      }
+    }
+
+    async function loadStudents({ withBusy = true } = {}) {
+      if (withBusy) beginBusy("Loading students...");
+      const params = new URLSearchParams({
+        page: String(state.page),
+        limit: String(state.limit),
+      });
+      if (state.name.trim()) params.set("name", state.name.trim());
+      if (state.department) params.set("department", state.department);
+
+      try {
+        const res = await fetch(`${API_BASE}/students?${params.toString()}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(formatApiError(data, res.status));
+        }
+
+        const rows = Array.isArray(data.data) ? data.data : [];
+        const pag = data.pagination || {};
+        state.page = typeof pag.page === "number" ? pag.page : state.page;
+        state.total = typeof pag.total === "number" ? pag.total : rows.length;
+        state.totalPages = Math.max(
+          1,
+          typeof pag.totalPages === "number" ? pag.totalPages : Math.ceil(state.total / state.limit)
+        );
+
+        renderStudents(rows);
+        updatePagination();
+      } catch (err) {
+        studentsBody.innerHTML = `<tr><td colspan="7">Could not load students.</td></tr>`;
+        showMessage(err.message, "error");
+      } finally {
+        if (withBusy) endBusy();
+      }
+    }
+
+    function renderStudents(rows) {
+      if (!rows.length) {
+        studentsBody.innerHTML = `<tr><td colspan="7">No matching students found.</td></tr>`;
+        return;
+      }
+
+      studentsBody.innerHTML = "";
+      for (const s of rows) {
+        const tr = document.createElement("tr");
+        const cgpaVal = typeof s.cgpa === "number" ? s.cgpa.toFixed(2) : (s.cgpa ?? "");
+
+        tr.innerHTML = `
+          <td><span class="id-val">#${escapeHtml(String(s.studentId ?? ""))}</span></td>
+          <td>${escapeHtml(s.name ?? "")}</td>
+          <td>${escapeHtml(s.department ?? "")}</td>
+          <td>${escapeHtml(String(s.semester ?? ""))}</td>
+          <td>${escapeHtml(s.email ?? "")}</td>
+          <td>${cgpaVal !== "" ? `<span class="gpa-badge">${escapeHtml(String(cgpaVal))}</span>` : ""}</td>
+          <td>
+            <div class="row-btns">
+              <button type="button" class="btn-sm-view" data-action="view" data-id="${escapeHtml(String(s.studentId))}">View</button>
+              <button type="button" class="btn-sm-edit" data-action="edit" data-id="${escapeHtml(String(s.studentId))}">Edit</button>
+              <button type="button" class="btn-sm-del" data-action="delete" data-id="${escapeHtml(String(s.studentId))}">Delete</button>
+            </div>
+          </td>
+        `;
+        studentsBody.appendChild(tr);
+      }
+      syncControlStates();
+    }
+
+    function renderStudentDetails(student) {
+      const cgpaVal = typeof student.cgpa === "number" ? student.cgpa.toFixed(2) : (student.cgpa ?? "—");
+      studentDetailsBox.innerHTML = `
+        <div class="details-grid">
+          <div class="detail-item"><span>Student ID</span><strong>#${escapeHtml(String(student.studentId ?? "—"))}</strong></div>
+          <div class="detail-item"><span>Name</span><strong>${escapeHtml(String(student.name ?? "—"))}</strong></div>
+          <div class="detail-item"><span>Department</span><strong>${escapeHtml(String(student.department ?? "—"))}</strong></div>
+          <div class="detail-item"><span>Semester</span><strong>${escapeHtml(String(student.semester ?? "—"))}</strong></div>
+          <div class="detail-item"><span>Email</span><strong>${escapeHtml(String(student.email ?? "—"))}</strong></div>
+          <div class="detail-item"><span>CGPA</span><strong>${escapeHtml(String(cgpaVal))}</strong></div>
+        </div>
+      `;
+    }
+
+    function clearStudentDetails() {
+      document.getElementById("lookupIdInput").value = "";
+      studentDetailsBox.innerHTML = `Select <strong>View</strong> on any row or look up a <code>studentId</code> to inspect full student details.`;
+    }
+
+    async function fetchSingleStudent(id) {
+      const res = await fetch(`${API_BASE}/students/${encodeURIComponent(id)}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(formatApiError(data, res.status));
+      return data.data || {};
+    }
+
+    function updatePagination() {
+      pageInfo.textContent = `Page ${state.page} of ${state.totalPages} (${state.total} total)`;
+      syncControlStates();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function buildCreatePayload(formEl) {
+      const fd = new FormData(formEl);
+      return {
+        studentId: Number(fd.get("studentId")),
+        name: String(fd.get("name") || "").trim(),
+        department: String(fd.get("department") || "").trim(),
+        semester: Number(fd.get("semester")),
+        email: String(fd.get("email") || "").trim(),
+        cgpa: Number(fd.get("cgpa")),
+      };
+    }
+
+    function buildUpdatePayload(formEl) {
+      const fd = new FormData(formEl);
+      return {
+        name: String(fd.get("name") || "").trim(),
+        department: String(fd.get("department") || "").trim(),
+        semester: Number(fd.get("semester")),
+        email: String(fd.get("email") || "").trim(),
+        cgpa: Number(fd.get("cgpa")),
+      };
+    }
+
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.busyCount > 0) return;
+      hideMessage();
+      const payload = buildCreatePayload(e.target);
+
+      beginBusy("Adding student...");
+      try {
+        const res = await fetch(`${API_BASE}/students`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(formatApiError(data, res.status));
+        }
+        e.target.reset();
+        state.page = 1;
+        await refreshDepartmentOptions();
+        await loadStudents({ withBusy: false });
+        showMessage(data.message || `Student #${payload.studentId} created successfully.`, "success");
+      } catch (err) {
+        showMessage(err.message, "error");
+      } finally {
+        endBusy();
+      }
+    });
+
+    function populateEditForm(student) {
+      document.getElementById("editStudentId").value = student.studentId ?? "";
+      document.getElementById("editName").value = student.name ?? "";
+      document.getElementById("editDepartment").value = student.department ?? "";
+      document.getElementById("editSemester").value = student.semester ?? "";
+      document.getElementById("editEmail").value = student.email ?? "";
+      document.getElementById("editCgpa").value = student.cgpa ?? "";
+      state.hasActiveEdit = true;
+      syncControlStates();
+    }
+
+    function clearEditForm() {
+      editForm.reset();
+      document.getElementById("editStudentId").value = "";
+      state.hasActiveEdit = false;
+      syncControlStates();
+    }
+
+    cancelEditBtn.addEventListener("click", clearEditForm);
+
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.busyCount > 0 || !state.hasActiveEdit) return;
+      hideMessage();
+
+      const id = document.getElementById("editStudentId").value;
+      const payload = buildUpdatePayload(e.target);
+
+      beginBusy("Updating student...");
+      try {
+        const res = await fetch(`${API_BASE}/students/${encodeURIComponent(id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(formatApiError(data, res.status));
+        }
+        clearEditForm();
+        await refreshDepartmentOptions();
+        await loadStudents({ withBusy: false });
+        showMessage(data.message || `Student #${id} updated successfully.`, "success");
+      } catch (err) {
+        showMessage(err.message, "error");
+      } finally {
+        endBusy();
+      }
+    });
+
+    lookupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.busyCount > 0) return;
+      hideMessage();
+      const id = document.getElementById("lookupIdInput").value.trim();
+      if (!id) return;
+
+      beginBusy("Fetching student...");
+      try {
+        const student = await fetchSingleStudent(id);
+        renderStudentDetails(student);
+      } catch (err) {
+        showMessage(err.message, "error");
+      } finally {
+        endBusy();
+      }
+    });
+
+    clearDetailsBtn.addEventListener("click", clearStudentDetails);
+
+    studentsBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn || state.busyCount > 0) return;
+      hideMessage();
+
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === "view") {
+        beginBusy("Loading student details...");
+        try {
+          const student = await fetchSingleStudent(id);
+          document.getElementById("lookupIdInput").value = id;
+          renderStudentDetails(student);
+        } catch (err) {
+          showMessage(err.message, "error");
+        } finally {
+          endBusy();
+        }
+      } else if (action === "edit") {
+        beginBusy("Loading student into editor...");
+        try {
+          const student = await fetchSingleStudent(id);
+          populateEditForm(student);
+        } catch (err) {
+          showMessage(err.message, "error");
+        } finally {
+          endBusy();
+        }
+      } else if (action === "delete") {
+        state.pendingDeleteId = id;
+        deleteDialogText.textContent = `Are you sure you want to delete Student #${id}? This cannot be undone.`;
+        deleteDialog.showModal();
+      }
+    });
+
+    cancelDeleteBtn.addEventListener("click", () => {
+      state.pendingDeleteId = null;
+      deleteDialog.close();
+    });
+
+    confirmDeleteBtn.addEventListener("click", async () => {
+      if (state.busyCount > 0 || state.pendingDeleteId == null) return;
+      hideMessage();
+      const id = state.pendingDeleteId;
+
+      beginBusy("Deleting student...");
+      try {
+        const res = await fetch(`${API_BASE}/students/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(formatApiError(data, res.status));
+        }
+
+        state.pendingDeleteId = null;
+        deleteDialog.close();
+        if (document.getElementById("editStudentId").value === String(id)) {
+          clearEditForm();
+        }
+        await refreshDepartmentOptions();
+        await loadStudents({ withBusy: false });
+        showMessage(data.message || `Student #${id} deleted.`, "success");
+      } catch (err) {
+        deleteDialog.close();
+        showMessage(err.message, "error");
+      } finally {
+        endBusy();
+      }
+    });
+
+    let searchTimer = null;
+    searchNameInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.name = searchNameInput.value;
+        state.page = 1;
+        loadStudents();
+      }, 250);
+    });
+
+    filterDepartment.addEventListener("change", () => {
+      state.department = filterDepartment.value;
+      state.page = 1;
+      loadStudents();
+    });
+
+    pageSizeSelect.addEventListener("change", () => {
+      state.limit = Number(pageSizeSelect.value) || 5;
+      state.page = 1;
+      loadStudents();
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+      searchNameInput.value = "";
+      filterDepartment.value = "";
+      pageSizeSelect.value = "5";
+      state.name = "";
+      state.department = "";
+      state.limit = 5;
+      state.page = 1;
+      loadStudents();
+    });
+
+    prevPageBtn.addEventListener("click", () => {
+      if (state.page > 1 && state.busyCount === 0) {
+        state.page -= 1;
+        loadStudents();
+      }
+    });
+
+    nextPageBtn.addEventListener("click", () => {
+      if (state.page < state.totalPages && state.busyCount === 0) {
+        state.page += 1;
+        loadStudents();
+      }
+    });
+
+    (async function init() {
+      syncControlStates();
+      await checkHealth();
+      await refreshDepartmentOptions();
+      await loadStudents();
+    })();
+  </script>
+</body>
+</html>
